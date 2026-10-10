@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- © 2017-2019 Elico Corp (https://www.elico-corp.com).
+License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl.html). -->
+<odoo>
+    <record id="edit_project" model="ir.ui.view">
+        <field name="name">project.project.form</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project" />
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <field name="parent_id" />
+            </field>
+            <div name="button_box" position="inside">
+                <button name="action_open_child_project" class="oe_stat_button" type="object" icon="fa-tasks">
+                    <field string="Child Projects" name="child_ids_count" widget="statinfo" />
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_project" model="ir.ui.view">
+        <field name="name">project.project.tree</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="parent_id" optional="show" />
+            </field>
+        </field>
+    </record>
+    <!--
+        20.0 partio la kanban de proyecto: `view_project_kanban` se queda con el
+        <kanban> y apunta con `card_id` a `view_project_card`, que es quien trae
+        ahora el <card> con `rating_count` y <main class="o_project_kanban_main">.
+        Heredar de la kanban dejaria los dos anclajes sin destino.
+    -->
+    <record id="view_project_kanban" model="ir.ui.view">
+        <field name="name">project.project.card.inherited</field>
+        <field name="model">project.project</field>
+        <!--
+            El tipo va explicito: la base trae esta vista de la serie anterior
+            con type=kanban (heredaba view_project_kanban) y Odoo no recalcula
+            el tipo de un registro que ya existe. Sin esto, el arch heredado
+            queda con raiz <card> y type kanban, y la validacion aborta con
+            "El nodo raiz de una vista kanban debe ser <kanban>, no <card>".
+        -->
+        <field name="type">card</field>
+        <field name="inherit_id" ref="project.view_project_card" />
+        <field name="arch" type="xml">
+            <field name="rating_count" position="after">
+                <field name="parent_id" />
+            </field>
+            <xpath expr="//main[hasclass('o_project_kanban_main')]/div[last()]" position="inside">
+                <div class="o_primary">
+                    <span>
+                        <t t-out="record.parent_id.value" />
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_project_project_filter" model="ir.ui.view">
+        <field name="name">project.project.filter</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_project_filter" />
+        <field name="type">search</field>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="parent_id" />
+            </field>
+            <filter name="groupby_stage" position="after">
+                <filter string="Parent Project" name="group_parent_id" context="{'group_by':'parent_id'}" />
+            </filter>
+        </field>
+    </record>
+</odoo>

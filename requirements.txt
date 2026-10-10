@@ -1,5 +1,7 @@
 # generated from manifests external_dependencies
+deepdiff<8
 lxml
+openupgradelib
 pycountry
 requests
 unidecode
